@@ -2,44 +2,47 @@
 
 **Responsable:** 
 
-## Proveedor 1 · Hiperescala: _(elegido entre AWS / Azure / Google Cloud)_
+## Proveedor 1 · Hiperescala: AWS _(elegido entre AWS / Azure / Google Cloud)_
 
 ### Datos
 
+Precio: 5USD. Memoria: 512 MB, vCPU: 2, Transferencia: 1 TB, SSD: 20 GiB. 
 
 ### Fuente
 
-- 
+- https://aws.amazon.com/es/lightsail/pricing
 
 ### Fecha de consulta
 
-- 
+- 01/12/2026
 
-## Proveedor 2 · IaaS simple: _(elegido entre DigitalOcean / Hetzner / Linode / Oracle Cloud)_
+## Proveedor 2 · IaaS simple: DigitalOcean _(elegido entre DigitalOcean / Hetzner / Linode / Oracle Cloud)_
 
 ### Datos
 
+Precio: 4USD. Memoria: 512 MiB, vCPU: 1, Transferencia: 500 GiB, SSD: 10 GiB. 
 
 ### Fuente
 
-- 
+- https://www.digitalocean.com/pricing/droplets. 
 
 ### Fecha de consulta
 
-- 
+- 01/12/2026
 
-## Proveedor 3 · PaaS: _(elegido entre Railway / Render / Fly.io / otro)_
+## Proveedor 3 · PaaS: Railway _(elegido entre Railway / Render / Fly.io / otro)_
 
 ### Datos
 
+Precio: 5USD. Memoria: Según el consumo (Hasta 48 GB) , vCPU: según el consumo (Hasta 48 vCPU), Transferencia: según consumo, SSD: 5 GB. 
 
 ### Fuente
 
-- 
+- https://railway.com/pricing
 
 ### Fecha de consulta
 
-- 
+- 01/12/2026
 
 ## Resumen para la tabla comparativa
 
