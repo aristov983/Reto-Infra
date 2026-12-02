@@ -1,6 +1,7 @@
 # Costo mensual de la opción más chica para tener el bot 24/7
 
 **Responsable:** 
+Rodrigo Godoy
 
 ## Proveedor 1 · Hiperescala: AWS _(elegido entre AWS / Azure / Google Cloud)_
 
@@ -46,6 +47,6 @@ Precio: 5USD. Memoria: Según el consumo (Hasta 48 GB) , vCPU: según el consumo
 
 ## Resumen para la tabla comparativa
 
-| Proveedor 1 | Proveedor 2 | Proveedor 3 |
+| AWS | DigitalOcean | Railway |
 |---|---|---|
-|  |  |  |
+| 5 USD/mes | 4 USD/mes | 5 USD/mes |
