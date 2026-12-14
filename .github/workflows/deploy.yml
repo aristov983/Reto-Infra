@@ -1,0 +1,104 @@
+# ============================================================================
+#  .github/workflows/deploy.yml · Publicar la página de mantenimiento
+# ----------------------------------------------------------------------------
+#  Despliega en el MISMO servicio de Railway que la aplicación real
+#  (pan-comido.up.railway.app).
+#
+#  ⚠️ Solo se ejecuta A MANO (workflow_dispatch), nunca en cada push:
+#  si corriera solo, podría pisar la aplicación real cuando ya esté publicada.
+#  Para confirmar hay que escribir el nombre del servicio de Railway.
+#
+#  Cuando el pipeline de ucu-salto/pan-comido despliegue la aplicación,
+#  esta página queda reemplazada. A partir de ahí NO volver a correr este
+#  workflow (salvo que se decida volver a "modo mantenimiento").
+# ============================================================================
+
+name: Deploy mantenimiento (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: "Escribí el nombre del servicio de Railway para confirmar (reemplaza lo que esté publicado)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  # 0 · ¿Escribió bien la confirmación?
+  confirmar:
+    name: Confirmación
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Comparar con el nombre del servicio
+        env:
+          ESCRITO: ${{ inputs.confirmar }}
+          SERVICIO: ${{ vars.RAILWAY_SERVICE }}
+        run: |
+          if [ "$ESCRITO" != "$SERVICIO" ]; then
+            echo "::error::La confirmación no coincide con el nombre del servicio. No se despliega."
+            exit 1
+          fi
+          echo "✅ Confirmado: se va a publicar la página de mantenimiento en '$SERVICIO'"
+
+  # 1 · Pruebas: el pipeline completo de ci.yml
+  ci:
+    needs: confirmar
+    uses: ./.github/workflows/ci.yml
+
+  # 2 · Despliegue
+  deploy:
+    name: Deploy a Railway
+    needs: ci
+    runs-on: ubuntu-latest
+    container: ghcr.io/railwayapp/cli:5.81.1
+    environment:
+      name: production
+      url: ${{ vars.PANCOMIDO_API_URL }}
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      PROYECTO: ${{ vars.RAILWAY_PROJECT_ID }}
+      ENTORNO: ${{ vars.RAILWAY_ENVIRONMENT }}
+      SERVICIO: ${{ vars.RAILWAY_SERVICE }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      # La página muestra qué commit está publicado; el smoke lo verifica.
+      - name: Grabar la versión
+        run: echo "$GITHUB_SHA" > app/version.txt
+      - name: railway up
+        run: >
+          railway up --ci
+          --project "$PROYECTO"
+          --environment "$ENTORNO"
+          --service "$SERVICIO"
+
+  # 3 · ¿Está publicada ESTA versión?
+  smoke:
+    name: Smoke test en producción
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: /health responde con el commit recién desplegado
+        env:
+          URL: ${{ vars.PANCOMIDO_API_URL }}
+        run: |
+          for i in $(seq 1 12); do
+            echo "Intento $i de 12 → $URL/health"
+            if curl -fs --max-time 10 "$URL/health" | grep -q "$GITHUB_SHA"; then
+              echo "✅ Publicada la versión $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$URL/health no muestra la versión $GITHUB_SHA después de 2 minutos"
+          exit 1

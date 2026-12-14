@@ -1,0 +1,85 @@
+# ============================================================================
+#  .github/workflows/ci.yml · Pruebas de la página de mantenimiento
+# ----------------------------------------------------------------------------
+#  Mismo criterio que el pipeline de pan-comido (clase 10):
+#    1. secretos: gitleaks sobre los archivos.
+#    2. tests:    node --test (sin dependencias).
+#    3. imagen:   docker build + Trivy + smoke del contenedor.
+# ============================================================================
+
+name: CI mantenimiento
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:          # lo llama deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secretos:
+    name: Seguridad · secretos en el código
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Buscar secretos con gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            dir /repo --redact --verbose --no-banner
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Instalar Node 22
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Ejecutar tests
+        run: npm test
+
+  imagen:
+    name: Imagen Docker
+    needs: [secretos, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Construir imagen
+        run: docker build -t mantenimiento:ci .
+
+      - name: Escanear la imagen con Trivy
+        run: |
+          docker save mantenimiento:ci -o imagen.tar
+          docker run --rm -v "$PWD:/work" aquasec/trivy:0.76.2 image \
+            --input /work/imagen.tar \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --no-progress
+
+      - name: Smoke test del contenedor
+        run: |
+          docker run -d --name web -p 3000:3000 mantenimiento:ci
+          for i in $(seq 1 15); do
+            if curl -fs localhost:3000/health; then
+              curl -fs localhost:3000/ > /dev/null && exit 0
+            fi
+            sleep 1
+          done
+          docker logs web
+          exit 1

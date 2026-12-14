@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Ojo: app/version.txt NO va acá. Lo genera el deploy y "railway up"
+# no sube lo que está en .gitignore.

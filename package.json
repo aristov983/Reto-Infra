@@ -1,0 +1,14 @@
+{
+  "name": "pan-comido-mantenimiento",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Página de mantenimiento de Pan Comido, publicada por DevOps mientras la aplicación no se despliega",
+  "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
