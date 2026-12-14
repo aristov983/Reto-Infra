@@ -24,12 +24,12 @@ Node puro, sin dependencias. No toca el código de desarrollo, ni la base de dat
 | `RAILWAY_TOKEN` | Secret | environment production | el mismo project token de Railway |
 | `RAILWAY_PROJECT_ID` | Variable | environment production | el Project ID |
 | `RAILWAY_ENVIRONMENT` | Variable | environment production | `production` |
-| `RAILWAY_SERVICE` | Variable | environment production | `pan-comido` |
+| `RAILWAY_SERVICE` | Variable | environment production | `api` |
 | `PANCOMIDO_API_URL` | Variable | repositorio | `https://pan-comido.up.railway.app` |
 
 ## Publicar la página
 
-**Actions → Deploy mantenimiento (manual) → Run workflow**, y escribir el nombre del servicio (`pan-comido`) para confirmar.
+**Actions → Deploy mantenimiento (manual) → Run workflow**, y escribir el nombre del servicio (`api`) para confirmar.
 
 El workflow:
 
